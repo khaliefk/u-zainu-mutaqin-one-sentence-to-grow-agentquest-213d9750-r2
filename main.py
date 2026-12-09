@@ -46,6 +46,9 @@ def write_entry(out_dir: str, text: str) -> str:
     tmp_path = out_path + ".tmp"
     with open(tmp_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+    # Pin the mode before the rename: a restrictive umask (or an mkstemp
+    # temp file, 0600) would leave entry.txt unreadable to the grader.
+    os.chmod(tmp_path, 0o644)
     os.replace(tmp_path, out_path)
     return out_path
 
